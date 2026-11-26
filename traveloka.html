@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traveloka OTA Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,sans-serif}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}</style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <main class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+    <header class="rounded-2xl bg-sky-700 p-6 text-white shadow">
+      <p class="text-xs font-bold uppercase tracking-widest text-sky-100">OTA Revenue Management</p>
+      <h1 class="mt-1 text-2xl font-extrabold">Traveloka Calculator</h1>
+      <p class="mt-2 text-sm text-sky-100">Estimasi harga jual, komisi, gross payout, dan nett revenue dengan metode diskon additive.</p>
+    </header>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="mb-4 text-sm font-bold uppercase tracking-wide text-slate-500">Parameter Global</h2>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <label class="text-sm font-semibold">Harga Dasar / BAR (IDR)
+          <input id="bar" type="number" min="0" step="1000" value="1000000" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-bold" />
+        </label>
+        <label class="text-sm font-semibold">Komisi Traveloka (%)
+          <input id="commission" type="number" min="0" max="100" step="0.1" value="22" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-bold" />
+        </label>
+        <label class="text-sm font-semibold">Tax &amp; Service (%)
+          <input id="tax" type="number" min="0" max="100" step="0.1" value="21" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-bold" />
+        </label>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-lg font-bold">Promo</h2>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="grid gap-4 sm:grid-cols-[1fr_10rem] sm:items-center">
+          <label class="flex items-start gap-3">
+            <input id="campaign-active" type="checkbox" class="mt-1 h-4 w-4 accent-sky-700">
+            <span><span class="font-bold">Campaign / Seasonal</span><span class="mt-1 block text-xs text-slate-500">Pilih apakah promo ini stacking dengan semua promo dan rate channel.</span></span>
+          </label>
+          <label class="text-xs font-semibold text-slate-600">Diskon (%)
+            <input id="campaign-disc" type="number" min="0" max="100" step="0.5" value="0" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold" />
+          </label>
+        </div>
+        <fieldset class="mt-4 border-t border-slate-100 pt-3">
+          <legend class="text-xs font-semibold text-slate-600">Stacking promo ini dengan promo lain dan rate channel?</legend>
+          <label class="mr-4 inline-flex items-center gap-2 text-sm"><input type="radio" name="campaign-stack" value="yes" checked class="accent-sky-700"> Ya</label>
+          <label class="inline-flex items-center gap-2 text-sm"><input type="radio" name="campaign-stack" value="no" class="accent-sky-700"> Tidak (standalone)</label>
+        </fieldset>
+      </article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="grid gap-4 sm:grid-cols-[1fr_10rem] sm:items-center">
+          <label class="flex items-start gap-3">
+            <input id="essential-active" type="checkbox" class="mt-1 h-4 w-4 accent-sky-700">
+            <span><span class="font-bold">Essential</span><span class="mt-1 block text-xs text-slate-500">Pilih apakah promo ini stacking dengan semua promo dan rate channel.</span></span>
+          </label>
+          <label class="text-xs font-semibold text-slate-600">Diskon (%)
+            <input id="essential-disc" type="number" min="0" max="100" step="0.5" value="0" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold" />
+          </label>
+        </div>
+        <fieldset class="mt-4 border-t border-slate-100 pt-3">
+          <legend class="text-xs font-semibold text-slate-600">Stacking promo ini dengan promo lain dan rate channel?</legend>
+          <label class="mr-4 inline-flex items-center gap-2 text-sm"><input type="radio" name="essential-stack" value="yes" checked class="accent-sky-700"> Ya</label>
+          <label class="inline-flex items-center gap-2 text-sm"><input type="radio" name="essential-stack" value="no" class="accent-sky-700"> Tidak (standalone)</label>
+        </fieldset>
+      </article>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="mb-1 text-lg font-bold">Rate Channel</h2>
+      <p class="mb-4 text-xs text-slate-500">Aktifkan rate yang berlaku dan masukkan diskonnya. Diskon dijumlahkan secara additive.</p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl bg-slate-50 p-4">
+          <h3 class="mb-3 font-bold">Platform Discount</h3>
+          <div class="space-y-3">
+            <label class="flex items-center justify-between gap-3 text-sm"><span><input type="checkbox" class="rate-active mr-2 accent-sky-700" data-rate="platform-mobile">Mobile</span><input aria-label="Diskon Mobile" data-disc="platform-mobile" type="number" min="0" max="100" step="0.5" value="0" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5"></label>
+            <label class="flex items-center justify-between gap-3 text-sm"><span><input type="checkbox" class="rate-active mr-2 accent-sky-700" data-rate="platform-desktop">Desktop</span><input aria-label="Diskon Desktop" data-disc="platform-desktop" type="number" min="0" max="100" step="0.5" value="0" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5"></label>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-4">
+          <h3 class="mb-3 font-bold">Product Discount</h3>
+          <div class="space-y-3">
+            <label class="flex items-center justify-between gap-3 text-sm"><span><input type="checkbox" class="rate-active mr-2 accent-sky-700" data-rate="product-package">Package</span><input aria-label="Diskon Package" data-disc="product-package" type="number" min="0" max="100" step="0.5" value="0" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5"></label>
+            <label class="flex items-center justify-between gap-3 text-sm"><span><input type="checkbox" class="rate-active mr-2 accent-sky-700" data-rate="product-cross-sell">Cross Sell</span><input aria-label="Diskon Cross Sell" data-disc="product-cross-sell" type="number" min="0" max="100" step="0.5" value="0" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5"></label>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-4">
+          <h3 class="mb-3 font-bold">Geography Discount</h3>
+          <label class="flex items-center justify-between gap-3 text-sm"><span><input type="checkbox" class="rate-active mr-2 accent-sky-700" data-rate="geography">Aktif</span><input aria-label="Diskon Geography" data-disc="geography" type="number" min="0" max="100" step="0.5" value="0" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5"></label>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-4">
+          <h3 class="mb-3 font-bold">Funnel Discount</h3>
+          <label class="flex items-center justify-between gap-3 text-sm"><span><input type="checkbox" class="rate-active mr-2 accent-sky-700" data-rate="funnel">Aktif</span><input aria-label="Diskon Funnel" data-disc="funnel" type="number" min="0" max="100" step="0.5" value="0" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5"></label>
+        </div>
+      </div>
+      <div class="mt-3 rounded-xl bg-slate-50 p-4">
+        <h3 class="mb-3 font-bold">Loyalty Discount</h3>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <label class="rounded-lg border border-slate-200 bg-white p-3 text-center text-sm"><input type="radio" name="loyalty-tier" value="none" checked class="accent-sky-700"><span class="mt-1 block font-semibold">Non-member</span><span class="text-xs text-slate-500">0%</span></label>
+          <label class="rounded-lg border border-slate-200 bg-white p-3 text-center text-sm"><input type="radio" name="loyalty-tier" value="member" class="accent-sky-700"><span class="mt-1 block font-semibold">Member only</span><input aria-label="Diskon Member only" data-loyalty="member" type="number" min="0" max="100" step="0.5" value="0" class="mt-1 w-16 rounded border border-slate-300 px-1 py-1 text-center text-xs"></label>
+          <label class="rounded-lg border border-slate-200 bg-white p-3 text-center text-sm"><input type="radio" name="loyalty-tier" value="silver" class="accent-sky-700"><span class="mt-1 block font-semibold">Silver</span><input aria-label="Diskon Silver" data-loyalty="silver" type="number" min="0" max="100" step="0.5" value="0" class="mt-1 w-16 rounded border border-slate-300 px-1 py-1 text-center text-xs"></label>
+          <label class="rounded-lg border border-slate-200 bg-white p-3 text-center text-sm"><input type="radio" name="loyalty-tier" value="gold" class="accent-sky-700"><span class="mt-1 block font-semibold">Gold</span><input aria-label="Diskon Gold" data-loyalty="gold" type="number" min="0" max="100" step="0.5" value="0" class="mt-1 w-16 rounded border border-slate-300 px-1 py-1 text-center text-xs"></label>
+          <label class="rounded-lg border border-slate-200 bg-white p-3 text-center text-sm"><input type="radio" name="loyalty-tier" value="platinum" class="accent-sky-700"><span class="mt-1 block font-semibold">Platinum</span><input aria-label="Diskon Platinum" data-loyalty="platinum" type="number" min="0" max="100" step="0.5" value="0" class="mt-1 w-16 rounded border border-slate-300 px-1 py-1 text-center text-xs"></label>
+          <label class="rounded-lg border border-slate-200 bg-white p-3 text-center text-sm sm:col-start-5"><input type="radio" name="loyalty-tier" value="diamond" class="accent-sky-700"><span class="mt-1 block font-semibold">Diamond</span><input aria-label="Diskon Diamond" data-loyalty="diamond" type="number" min="0" max="100" step="0.5" value="0" class="mt-1 w-16 rounded border border-slate-300 px-1 py-1 text-center text-xs"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="mb-4 text-lg font-bold">Ringkasan Traveloka</h2>
+      <p id="stack-note" role="status" class="mb-4 hidden rounded-lg bg-amber-50 p-3 text-sm text-amber-900"></p>
+      <div id="promo-lines" class="mb-4 space-y-2 border-b border-slate-100 pb-4 text-sm"></div>
+      <dl class="space-y-3 text-sm">
+        <div class="flex justify-between gap-4"><dt>Effective discount</dt><dd id="effective" class="font-bold text-rose-600">0%</dd></div>
+        <div class="flex justify-between gap-4"><dt>Harga jual ke tamu</dt><dd id="selling" class="font-bold"></dd></div>
+        <div class="flex justify-between gap-4"><dt>Komisi OTA</dt><dd id="commission-value"></dd></div>
+        <div class="flex justify-between gap-4"><dt>Gross payout</dt><dd id="gross" class="font-bold text-indigo-700"></dd></div>
+        <div class="flex justify-between gap-4"><dt>Pengurangan Tax &amp; Service</dt><dd id="tax-value"></dd></div>
+        <div class="flex justify-between gap-4 border-t border-slate-200 pt-3 text-base"><dt class="font-extrabold">Nett hotel revenue</dt><dd id="nett" class="font-extrabold text-emerald-700"></dd></div>
+      </dl>
+    </section>
+    <p class="text-center text-xs text-slate-400">Estimasi berdasarkan konfigurasi promo yang dimasukkan. Verifikasi aturan aktual pada extranet Traveloka.</p>
+  </main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const number = (id) => Math.min(100, Math.max(0, Number($(id).value) || 0));
+  const pct = (value) => `${Number(value.toFixed(2))}%`;
+  const idr = (value) => `Rp ${Math.round(value).toLocaleString('id-ID')}`;
+  const checkedRadio = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const rateNames = {
+    'platform-mobile': 'Platform: Mobile', 'platform-desktop': 'Platform: Desktop',
+    'product-package': 'Product: Package', 'product-cross-sell': 'Product: Cross Sell',
+    geography: 'Geography Discount', funnel: 'Funnel Discount'
+  };
+  function calculate() {
+    const bar = Math.max(0, Number($('bar').value) || 0);
+    const commissionRate = number('commission');
+    const taxRate = number('tax');
+    const campaign = { active: $('campaign-active').checked, pct: number('campaign-disc'), stack: checkedRadio('campaign-stack') === 'yes', label: 'Campaign / Seasonal' };
+    const essential = { active: $('essential-active').checked, pct: number('essential-disc'), stack: checkedRadio('essential-stack') === 'yes', label: 'Essential' };
+    const rateSteps = [...document.querySelectorAll('.rate-active:checked')].map((checkbox) => ({
+      label: rateNames[checkbox.dataset.rate], pct: numberForRate(checkbox.dataset.rate)
+    })).filter((step) => step.pct > 0);
+    const tier = checkedRadio('loyalty-tier');
+    if (tier !== 'none') {
+      const loyaltyPct = Math.min(100, Math.max(0, Number(document.querySelector(`[data-loyalty="${tier}"]`).value) || 0));
+      if (loyaltyPct > 0) rateSteps.push({ label: `Loyalty: ${tier[0].toUpperCase()}${tier.slice(1)}`, pct: loyaltyPct });
+    }
+    function numberForRate(key) {
+      return Math.min(100, Math.max(0, Number(document.querySelector(`[data-disc="${key}"]`).value) || 0));
+    }
+    const activePromos = [campaign, essential].filter((promo) => promo.active && promo.pct > 0);
+    const standalone = activePromos.find((promo) => !promo.stack);
+    let steps;
+    let note = '';
+    if (standalone) {
+      steps = [{ label: `${standalone.label} (standalone)`, pct: standalone.pct }];
+      note = `${standalone.label} dipilih Tidak Stacking; promo lain dan semua rate channel tidak dihitung.`;
+    } else {
+      steps = [...activePromos.map(({ label, pct: value }) => ({ label, pct: value })), ...rateSteps];
+    }
+    const rawDiscount = steps.reduce((sum, step) => sum + step.pct, 0);
+    const effectiveDiscount = Math.min(100, rawDiscount);
+    const selling = bar * (1 - effectiveDiscount / 100);
+    const commission = selling * commissionRate / 100;
+    const gross = selling - commission;
+    const divisor = 1 + taxRate / 100;
+    const nett = divisor > 0 ? gross / divisor : gross;
+    const tax = gross - nett;
+    $('stack-note').textContent = note;
+    $('stack-note').classList.toggle('hidden', !note);
+    $('promo-lines').innerHTML = steps.length ? steps.map((step) => `<div class="flex justify-between gap-4"><span>${escapeHtml(step.label)} (${pct(step.pct)})</span><span class="text-rose-600">${idr(bar * step.pct / 100)}</span></div>`).join('') : '<p class="italic text-slate-400">Tidak ada promo aktif.</p>';
+    $('effective').textContent = pct(effectiveDiscount);
+    $('selling').textContent = idr(selling);
+    $('commission-value').textContent = `-${idr(commission)} (${pct(commissionRate)})`;
+    $('gross').textContent = idr(gross);
+    $('tax-value').textContent = `-${idr(tax)} (÷ ${divisor.toFixed(2)})`;
+    $('nett').textContent = idr(nett);
+  }
+  function escapeHtml(value) {
+    return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  }
+  document.querySelectorAll('input').forEach((input) => input.addEventListener('input', calculate));
+  document.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach((input) => input.addEventListener('change', calculate));
+  calculate();
+})();
+</script>
+</body>
+</html>
